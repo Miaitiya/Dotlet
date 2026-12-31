@@ -1,0 +1,35 @@
+<resources>
+ <style name="Day" parent="@android:style/Theme.Material.Light.NoActionBar">
+  <item name="android:windowLightStatusBar">true</item>
+  <item name="android:windowLightNavigationBar">true</item>
+  <item name="android:colorAccent">#205AD9</item>
+  <item name="android:colorControlActivated">#205AD9</item>
+  <item name="android:forceDarkAllowed">false</item>
+  <item name="android:windowBackground">#EFF3FA</item>
+  <item name="android:alertDialogTheme">@style/PanelDay</item>
+  <item name="android:fontFamily">sans</item>
+ </style>
+ <style name="PanelDay" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+  <item name="android:colorAccent">#205AD9</item>
+  <item name="android:windowBackground">@drawable/sheet_day</item>
+  <item name="android:textColorPrimary">#16223B</item>
+  <item name="android:textColorSecondary">#566784</item>
+ </style>
+ <style name="Night" parent="@android:style/Theme.Material.NoActionBar">
+  <item name="android:windowLightStatusBar">false</item>
+  <item name="android:windowLightNavigationBar">false</item>
+  <item name="android:colorAccent">#9CC2FF</item>
+  <item name="android:colorControlActivated">#9CC2FF</item>
+  <item name="android:forceDarkAllowed">false</item>
+  <item name="android:windowBackground">#0D111C</item>
+  <item name="android:alertDialogTheme">@style/PanelNight</item>
+  <item name="android:fontFamily">sans</item>
+ </style>
+ <style name="PanelNight" parent="@android:style/Theme.Material.Dialog.Alert">
+  <item name="android:colorAccent">#9CC2FF</item>
+  <item name="android:windowBackground">@drawable/sheet_night</item>
+  <item name="android:textColorPrimary">#F1F5FF</item>
+  <item name="android:textColorSecondary">#A6B5CE</item>
+ </style>
+ <style name="Launch" parent="@style/Day"/>
+</resources>

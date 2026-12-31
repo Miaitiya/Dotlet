@@ -1,0 +1,17 @@
+build/
+*.p12
+*.jks
+*.apk
+*.idsig
+*.log
+__pycache__/
+
+*.keystore
+*.pem
+*.key
+.env*
+*.aar
+assets/brands*
+assets/ai/
+*.onnx
+local.properties
