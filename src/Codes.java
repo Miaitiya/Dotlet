@@ -82,7 +82,7 @@ public final class Codes extends BroadcastReceiver {
   LinearLayout heading=h.row();h.pad(heading,22,16);
   heading.addView(h.glow.new Brick(-1),h.d(25),h.d(25));h.gap(heading,10);
   h.flex(heading,h.txt("Dotlet 设置",20,h.INK,true));
-  heading.addView(h.txt("0.9.9",13,h.SUB,true));
+  heading.addView(h.txt("0.10.0",13,h.SUB,true));
   AlertDialog dialog=new AlertDialog.Builder(h).setCustomTitle(heading).setView(wrap).setNegativeButton("默认应用",null).setPositiveButton("完成",null).create();
   LinearLayout shortcuts=h.row();panel.addView(shortcuts,-1,-2);
   h.flex(shortcuts,h.button("外观 · "+h.themeName(),h.ACCENT,h.TINT,()->{dialog.dismiss();h.chooseMode();}));
@@ -129,6 +129,7 @@ public final class Codes extends BroadcastReceiver {
    post(h,"example","628315",true,AiText.Hint.NONE);h.toast("已请求测试提醒，请查看通知栏");
   }));
   h.gap(panel,12);
+  panel.addView(h.button("关于模型与第三方声明",h.ACCENT,h.FIELD,()->Attribution.show(h)),-1,-2);
   dialog.show();
   dialog.getButton(-2).setOnClickListener(x->{dialog.dismiss();h.defaultApp();});
  }

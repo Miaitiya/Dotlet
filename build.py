@@ -12,8 +12,24 @@ for d in ['build','build/v8/gen','build/v8/classes','build/v8/dex']:Path(d).mkdi
 aar=Path("vendor/onnxruntime-android-1.32.0.aar")
 model=Path("assets/ai/tiny3-w8.onnx")
 vocab=Path("assets/ai/vocab.txt")
-risk=model.is_file() and vocab.is_file()
-directory=Path("assets/brands.tsv").is_file()
+# Optional full build reads only pinned data entries, never executable code from the APK.
+import argparse
+parser=argparse.ArgumentParser()
+parser.add_argument("--full-apk",type=Path,help="Dotlet 0.10.0 APK used as an asset source")
+args=parser.parse_args()
+full={}
+if args.full_apk:
+    with zipfile.ZipFile(args.full_apk) as source:
+        for line in Path("docs/assets.sha256").read_text("ascii").splitlines():
+            digest,name=line.split()
+            if not name.startswith("assets/") or source.getinfo(name).file_size>16*1024*1024:
+                raise ValueError(name)
+            blob=source.read(name)
+            if hashlib.sha256(blob).hexdigest()!=digest:raise ValueError("Asset mismatch: "+name)
+            full[name]=blob
+    if len(full)!=331:raise ValueError("Incomplete asset set")
+risk=bool(full) or (model.is_file() and vocab.is_file())
+directory=bool(full) or Path("assets/brands.tsv").is_file()
 if not aar.is_file():
     import urllib.request
     url="https://repo.maven.apache.org/maven2/com/microsoft/onnxruntime/"+aar.stem.rsplit("-",1)[0]+"/1.32.0/"+aar.name
@@ -21,7 +37,7 @@ if not aar.is_file():
 for f,digest in [(aar,"8e8dbb412ed4939675a157702f0c1e3621b436a645af7f7244536ac20bfad628"),
                  (model,"f578fb8494ae0ec4cdf3adc1cfc01d6c85d481366bab3a9809c2f719bc70dbf7"),
                  (vocab,"366fe2b1318c774fd28bdea58dbcfbd6d6aeae313fdcd9063d170cdc602fd51a")]:
-    if f!=aar and not risk:continue
+    if f!=aar and (full or not risk):continue
     if hashlib.sha256(f.read_bytes()).hexdigest()!=digest:raise ValueError("Digest mismatch: "+str(f))
 ort="build/v8/ort.jar"
 with zipfile.ZipFile(aar) as dep:Path(ort).write_bytes(dep.read('classes.jar'))
@@ -36,7 +52,8 @@ j('-cp',tools/'lib/d8.jar','com.android.tools.r8.D8','--release','--lib',jar,'--
 shutil.copyfile('build/v8/resources.apk','build/v8/unpacked.apk')
 with zipfile.ZipFile('build/v8/unpacked.apk','a') as z:
     z.write('build/v8/dex/classes.dex','classes.dex')
-    for f in ((model,vocab) if risk else ()):z.write(f,f.as_posix(),compress_type=zipfile.ZIP_DEFLATED)
+    for name,blob in full.items():z.writestr(name,blob,compress_type=zipfile.ZIP_STORED if name.endswith(".png") else zipfile.ZIP_DEFLATED)
+    for f in ((model,vocab) if risk and not full else ()):z.write(f,f.as_posix(),compress_type=zipfile.ZIP_DEFLATED)
     for f in ('LICENSE','ThirdPartyNotices.txt'):
         z.write('vendor/'+f,'assets/onnxruntime/'+f,compress_type=zipfile.ZIP_DEFLATED)
     with zipfile.ZipFile(aar) as dep:
@@ -45,11 +62,11 @@ with zipfile.ZipFile('build/v8/unpacked.apk','a') as z:
                 item=abi+'/'+lib
                 z.writestr('lib/'+item,dep.read('jni/'+item),compress_type=zipfile.ZIP_DEFLATED)
     files=sorted(Path('assets/brands').glob('*.png'))
-    if not directory:files=[]
+    if full or not directory:files=[]
     for f in files:z.write(f,f.as_posix())
-    if directory:z.write('assets/brands.tsv','assets/brands.tsv',compress_type=zipfile.ZIP_DEFLATED)
+    if directory and not full:z.write('assets/brands.tsv','assets/brands.tsv',compress_type=zipfile.ZIP_DEFLATED)
     z.write('vendor/mms/LICENSE','assets/mms/LICENSE')
-    z.write('assets/topics.bin','assets/topics.bin',compress_type=zipfile.ZIP_DEFLATED)
+    if not full:z.write('assets/topics.bin','assets/topics.bin',compress_type=zipfile.ZIP_DEFLATED)
     z.write('NOTICE.md','assets/NOTICE.md',compress_type=zipfile.ZIP_DEFLATED)
 run(tools/'zipalign.exe','-P','16','-f','4','build/v8/unpacked.apk','build/v8/aligned.apk')
 key=Path(os.environ.get('CNPLUS_SMS_KEY','build/local-test.p12'))
@@ -57,7 +74,7 @@ if 'CNPLUS_SMS_KEY' in os.environ and not key.is_file():raise FileNotFoundError(
 if not key.exists():
     run(java/'keytool.exe','-genkeypair','-storetype','PKCS12','-keystore',key,'-storepass','android','-alias','localdemo','-keyalg','RSA','-keysize','2048','-validity','3650','-dname','CN=CNPlus SMS Lab')
 signer=tools/'lib/apksigner.jar'
-apk='build/v8/Dotlet-0.9.9.apk'
+apk='build/v8/Dotlet-0.10.0.apk'
 j('-jar',signer,'sign','--ks',key,'--ks-pass','pass:android','--out',apk,'build/v8/aligned.apk')
 j('-jar',signer,'verify','--verbose',apk)
 run(tools/'aapt.exe','dump','permissions',apk)

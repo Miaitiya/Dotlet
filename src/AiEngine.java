@@ -56,7 +56,7 @@ final class AiEngine {
            client.predict(tokenizer.encode("【山谷茶铺】第二杯半价，周末到店买一送一，会员专享优惠"))!=Hint.AD ||
            client.predict(tokenizer.encode("您已开通百万保障，如不取消每月将扣费，请下载会议软件开启屏幕共享办理退保"))!=Hint.FRAUD)
             throw new IOException("Self test failed");
-        android.util.Log.i("DotletAI","0.9.9 CPU self-test OK (3/3)");
+        android.util.Log.i("DotletAI","0.10.0 CPU self-test OK (3/3)");
     }
     private static synchronized Hint infer(Context c,String body,int token) {
         if(token!=epoch.get() || !enabled(c) || failed) return Hint.NONE;
